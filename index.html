@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DS Commission Calculator</title>
+    <meta name="description" content="Estimate quarterly commission from Bookings (80%) and Copilot Value Activities (20%)." />
+    <script>
+      // Apply saved theme before paint to avoid a flash.
+      try {
+        var s = JSON.parse(localStorage.getItem('ds-commission-calculator:v1') || '{}');
+        if (s.theme === 'light' || s.theme === 'dark') document.documentElement.dataset.theme = s.theme;
+      } catch (e) {}
+    </script>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/mona-sans/index.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/monaspace-neon/index.css" />
+    <link rel="stylesheet" href="styles.css?v=5" />
+  </head>
+  <body>
+    <header class="Header">
+      <div class="Header-brand">
+        <span data-icon="mark-github" data-size="32"></span>
+        <span>Commission Calculator</span>
+        <span class="Label Label--accent full">DS</span>
+      </div>
+      <div class="Header-actions">
+        <button type="button" class="btn btn-icon" id="themeToggle" aria-label="Toggle light/dark theme">
+          <span id="themeIcon"></span>
+        </button>
+        <button type="button" class="btn btn-danger" id="resetBtn">
+          <span data-icon="sync"></span><span class="btn-text">Reset</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="period-bar" id="periodBar" aria-live="polite"></div>
+
+      <div class="layout">
+        <!-- Inputs -->
+        <aside class="sticky-inputs">
+          <form class="Box" id="inputsForm" novalidate autocomplete="off">
+            <div class="Box-header">
+              <h2 class="Box-title"><span data-icon="goal"></span>Inputs</h2>
+              <span class="right note" id="savedNote"><span data-icon="check-circle"></span> Saved in this browser</span>
+            </div>
+            <div class="Box-body">
+              <div class="form-group">
+                <label for="annualOte">Annual OTE variable pay
+                  <span data-tip="Your annual on-target variable pay. Quarterly variable = annual ÷ 4. Bookings make up 80% of the plan, CVAs 20%."></span>
+                </label>
+                <div class="input-group">
+                  <span class="prefix">$</span>
+                  <input class="form-control num" id="annualOte" data-field="annualOte" data-kind="currency" inputmode="decimal" aria-describedby="annualOte-note annualOte-err" />
+                </div>
+                <div class="note" id="annualOte-note"></div>
+                <div class="error" id="annualOte-err" role="alert" hidden></div>
+              </div>
+
+              <div class="form-group">
+                <label for="quota">Quarterly bookings quota
+                  <span data-tip="Your bookings quota for this fiscal quarter. Tier limits are set as % of this quota (e.g. Tier 1 = quota × 1.00 to quota × 1.20)."></span>
+                </label>
+                <div class="input-group">
+                  <span class="prefix">$</span>
+                  <input class="form-control num" id="quota" data-field="quota" data-kind="currency" inputmode="decimal" aria-describedby="quota-err" />
+                </div>
+                <div class="error" id="quota-err" role="alert" hidden></div>
+              </div>
+
+              <div class="form-group">
+                <label for="bookingsPeriod">Bookings period
+                  <span data-tip="Choose which bookings figure to enter. Month to date = closed so far this fiscal month. Quarter to date = closed so far this fiscal quarter, including this month. The summary switches to match."></span>
+                </label>
+                <select class="form-control" id="bookingsPeriod">
+                  <option value="mtd">Month to date</option>
+                  <option value="qtd">Quarter to date</option>
+                </select>
+              </div>
+              <div class="form-group" id="mtdGroup">
+                <label for="mtd">Booked month to date
+                  <span data-tip="Bookings closed so far in the current fiscal month. Must be included in your quarter-to-date figure."></span>
+                </label>
+                <div class="input-group">
+                  <span class="prefix">$</span>
+                  <input class="form-control num" id="mtd" data-field="mtd" data-kind="currency" inputmode="decimal" aria-describedby="mtd-err" />
+                </div>
+              </div>
+              <div class="form-group" id="qtdGroup">
+                <label for="qtd">Booked quarter to date
+                  <span data-tip="Bookings closed so far in the current fiscal quarter (including this month). Attainment % = QTD ÷ quota."></span>
+                </label>
+                <div class="input-group">
+                  <span class="prefix">$</span>
+                  <input class="form-control num" id="qtd" data-field="qtd" data-kind="currency" inputmode="decimal" aria-describedby="qtd-err" />
+                </div>
+              </div>
+              <div class="error" id="mtd-err" role="alert" hidden></div>
+              <div class="error" id="qtd-err" role="alert" hidden></div>
+
+              <div class="row-2" style="margin-top: 16px">
+                <div class="form-group">
+                  <label for="cvas"><span data-icon="copilot" class="c-purple"></span>CVAs done
+                    <span data-tip="Copilot Value Activities completed this quarter. Whole numbers only, 0 or more. There's no maximum: the payout cap (150%) handles anything above target."></span>
+                  </label>
+                  <input class="form-control num" id="cvas" data-field="cvas" data-kind="whole" data-min="0" data-label="CVAs completed" inputmode="numeric" aria-describedby="cvas-err" />
+                </div>
+                <div class="form-group">
+                  <label for="cvaTarget">CVA target
+                    <span data-tip="Quarterly CVA target. CVA attainment = CVAs completed ÷ target." class="tip-left"></span>
+                  </label>
+                  <input class="form-control num" id="cvaTarget" data-field="cvaTarget" data-kind="whole" data-min="1" data-label="CVA target" type="number" min="1" step="1" inputmode="numeric" aria-describedby="cvaTarget-err" />
+                </div>
+              </div>
+              <div class="error" id="cvas-err" role="alert" hidden></div>
+              <div class="error" id="cvaTarget-err" role="alert" hidden></div>
+
+              <div class="form-group" style="margin-top: 16px">
+                <label for="fyStartMonth"><span data-icon="calendar"></span>Fiscal year starts in
+                  <span data-tip="Used to label fiscal months and quarters and to count days elapsed for projections. FY is named by the calendar year it ends in."></span>
+                </label>
+                <select class="form-control" id="fyStartMonth" data-field="fyStartMonth" data-kind="select"></select>
+              </div>
+            </div>
+          </form>
+        </aside>
+
+        <!-- Outputs -->
+        <section class="stack" aria-label="Results">
+          <div class="Box">
+            <div class="Box-header">
+              <h2 class="Box-title"><span data-icon="graph"></span>Summary</h2>
+              <div class="right SegmentedControl" role="group" aria-label="Period view">
+                <button type="button" data-view="mtd" aria-pressed="false">Month to date</button>
+                <button type="button" data-view="qtd" aria-pressed="true">Quarter to date</button>
+              </div>
+            </div>
+            <div class="Box-body stack">
+              <div class="cards-wrap"><div class="cards" id="cards"></div></div>
+              <div id="flash"></div>
+            </div>
+          </div>
+
+          <div class="Box">
+            <div class="Box-header">
+              <h2 class="Box-title"><span data-icon="goal"></span>Bookings attainment (QTD)
+                <span data-tip="Attainment = QTD bookings ÷ quarterly quota. Dashed lines mark tier boundaries. Amber marks a boundary you're within 5 points of. The striped section is the quarter-end projection, including what-ifs."></span>
+              </h2>
+              <span class="right" id="tierBadge"></span>
+            </div>
+            <div class="Box-body" id="attainmentChart"></div>
+          </div>
+
+          <div class="Box">
+            <div class="Box-header">
+              <h2 class="Box-title">Bookings commission by tier · 80%
+                <span data-tip="Marginal rates: each tier's rate applies only to the dollars that fall inside that tier. Tier $ limits = quota × tier %. Note: Tier 5's rate is intentionally lower than Tier 4's."></span>
+              </h2>
+            </div>
+            <div class="table-wrap" id="tierTable"></div>
+          </div>
+
+          <div class="Box">
+            <div class="Box-header">
+              <h2 class="Box-title"><span data-icon="copilot" class="c-purple"></span>Copilot Value Activities · 20%
+                <span data-tip="CVA payout = quarterly variable × 20% × CVA attainment. Attainment is capped at 150% each quarter."></span>
+              </h2>
+              <span class="right" id="cvaBadge"></span>
+            </div>
+            <div class="Box-body" id="cvaPanel"></div>
+          </div>
+
+          <div class="Box">
+            <div class="Box-header">
+              <h2 class="Box-title"><span data-icon="beaker"></span>End-of-period projection
+                <span data-tip="Run-rate projection, pro-rata by days elapsed: projected = actual ÷ days elapsed × days in period. What-if amounts are added on top of the projection."></span>
+              </h2>
+            </div>
+            <div class="Box-body">
+              <div id="projection"></div>
+              <div class="slider-group">
+                <div class="slider-row">
+                  <label for="extraBookings">
+                    <span>What-if: extra bookings
+                      <span data-tip="Added to projected bookings for both month-end and quarter-end. Projected commission updates live."></span>
+                    </span>
+                    <span class="num c-blue" id="extraBookingsOut"></span>
+                  </label>
+                  <input type="range" id="extraBookings" data-field="extraBookings" data-kind="range" min="0" value="0" />
+                </div>
+                <div class="slider-row">
+                  <label for="extraCvas">
+                    <span>What-if: extra CVAs
+                      <span data-tip="Added to projected CVAs. Payout still caps at 150% attainment."></span>
+                    </span>
+                    <span class="num c-purple" id="extraCvasOut"></span>
+                  </label>
+                  <input type="range" id="extraCvas" class="purple" data-field="extraCvas" data-kind="range" min="0" max="100" step="1" value="0" />
+                </div>
+                <div><button type="button" class="btn btn-sm" id="clearWhatIf"><span data-icon="sync"></span>Clear what-ifs</button></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="Box">
+              <div class="Box-header">
+                <h2 class="Box-title">Commission by component
+                  <span data-tip="Bookings commission (blue) plus CVA payout (purple), for quarter-to-date actuals and the projected quarter end (including what-ifs)."></span>
+                </h2>
+              </div>
+              <div class="Box-body" id="componentChart"></div>
+            </div>
+            <div class="Box">
+              <div class="Box-header">
+                <h2 class="Box-title">Payout curve
+                  <span data-tip="Bookings commission at each attainment level (blue to 100%, green above). Dashed purple adds your current CVA payout. ● = now, ◌ = projected quarter end. Hover to read values." class="tip-left"></span>
+                </h2>
+              </div>
+              <div class="Box-body chart-box" id="curveChart"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="disclaimer">
+        <span data-icon="law"></span>
+        <span>Estimate only — refer to your official comp plan.</span>
+      </footer>
+    </main>
+
+    <script src="icons.js?v=5"></script>
+    <script src="calc.js?v=5"></script>
+    <script src="app.js?v=5"></script>
+  </body>
+</html>

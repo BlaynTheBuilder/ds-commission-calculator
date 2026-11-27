@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DS Commission Calculator — tests</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <div class="Box">
+        <div class="Box-header"><h1 class="Box-title">Calculation tests</h1><span class="right" id="summary"></span></div>
+        <div class="table-wrap"><table><tbody id="results"></tbody></table></div>
+      </div>
+    </main>
+    <script src="calc.js"></script>
+    <script>
+      // Minimal browser stand-ins for node:test and node:assert/strict.
+      (function () {
+        const results = [];
+        const fmt = (v) => JSON.stringify(v);
+        const deepEq = (a, b) => fmt(a) === fmt(b);
+        window.__assert = {
+          equal(a, b, msg) { if (!Object.is(a, b)) throw new Error(msg || `expected ${fmt(b)}, got ${fmt(a)}`); },
+          deepEqual(a, b, msg) { if (!deepEq(a, b)) throw new Error(msg || `expected ${fmt(b)}, got ${fmt(a)}`); },
+          ok(v, msg) { if (!v) throw new Error(msg || 'expected truthy'); },
+        };
+        window.__test = (name, fn) => {
+          try { fn(); results.push({ name, ok: true }); } catch (e) { results.push({ name, ok: false, err: e.message }); }
+        };
+        window.__report = () => {
+          const pass = results.filter((r) => r.ok).length;
+          document.getElementById('summary').innerHTML =
+            `<span class="Label ${pass === results.length ? 'Label--success' : 'Label--attention'}">${pass}/${results.length} passed</span>`;
+          document.getElementById('results').innerHTML = results.map((r) =>
+            `<tr><td class="${r.ok ? 'c-green' : 'c-warning'}">${r.ok ? '✓' : '✗'} ${r.name}${r.ok ? '' : `<div class="note">${r.err}</div>`}</td></tr>`).join('');
+        };
+      })();
+    </script>
+    <script src="tests/calc.test.js"></script>
+    <script>window.__report();</script>
+  </body>
+</html>
