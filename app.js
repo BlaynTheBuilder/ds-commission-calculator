@@ -227,10 +227,10 @@
     if (view === 'mtd') {
       cards.push({
         label: 'Total commission · MTD',
-        tip: 'Bookings commission earned this month. CVA payout is assessed on the quarter, so it isn’t split by month.',
-        value: money(m.mtd.commission),
+        tip: 'Bookings commission earned this month + CVA payout earned so far (CVAs are counted for the whole quarter).',
+        value: money(C.round2(m.mtd.commission + cva.payout)),
         total: true,
-        sub: `QTD total <span class="num">${money(m.qtd.total)}</span>`,
+        sub: `<span class="c-blue num">${money0(m.mtd.commission)}</span> + <span class="c-purple num">${money0(cva.payout)}</span>`,
       });
     } else {
       cards.push({
