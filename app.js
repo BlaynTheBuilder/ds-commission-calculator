@@ -2,12 +2,12 @@
 (function () {
   'use strict';
   const C = window.DSCalc;
-  const STORAGE_KEY = 'ds-commission-calculator:v1';
+  const STORAGE_KEY = 'ds-commission-calculator:v2';
 
   const DEFAULTS = Object.freeze({
-    annualOte: '160,000',
-    quota: '950,000',
-    mtd: '250,000',
+    annualOte: '104,000',
+    quota: '500,000',
+    mtd: '0',
     qtd: '850,000',
     cvas: '30',
     cvaTarget: String(C.DEFAULT_CVA_TARGET),

@@ -8,14 +8,14 @@
     <script>
       // Apply saved theme before paint to avoid a flash.
       try {
-        var s = JSON.parse(localStorage.getItem('ds-commission-calculator:v1') || '{}');
+        var s = JSON.parse(localStorage.getItem('ds-commission-calculator:v2') || '{}');
         if (s.theme === 'light' || s.theme === 'dark') document.documentElement.dataset.theme = s.theme;
       } catch (e) {}
     </script>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/mona-sans/index.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/monaspace-neon/index.css" />
-    <link rel="stylesheet" href="styles.css?v=6" />
+    <link rel="stylesheet" href="styles.css?v=7" />
   </head>
   <body>
     <header class="Header">
@@ -230,8 +230,8 @@
       </footer>
     </main>
 
-    <script src="icons.js?v=6"></script>
-    <script src="calc.js?v=6"></script>
-    <script src="app.js?v=6"></script>
+    <script src="icons.js?v=7"></script>
+    <script src="calc.js?v=7"></script>
+    <script src="app.js?v=7"></script>
   </body>
 </html>
