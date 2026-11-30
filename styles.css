@@ -358,3 +358,4 @@ svg.chart text.halo { paint-order: stroke; stroke: var(--card); stroke-width: 4p
   .card-value { font-size: 17px; }
   .tip::after { max-width: 220px; }
 }
+.gap-big { font-size: 20px; font-weight: 600; }

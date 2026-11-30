@@ -72,6 +72,23 @@
     };
   }
 
+  /** What's still needed to reach 100% of target for each component. */
+  function gapToTarget({ booked, quota, cvas, cvaTarget, quarterlyVariable }) {
+    booked = Math.max(0, num(booked));
+    quota = Math.max(0, num(quota));
+    cvas = Math.max(0, num(cvas));
+    cvaTarget = Math.max(0, num(cvaTarget));
+    const qv = Math.max(0, num(quarterlyVariable));
+    return {
+      bookingsRemaining: round2(Math.max(0, quota - booked)),
+      bookingsReached: quota > 0 && booked >= quota,
+      bookingsCommissionAtTarget: bookingsCommission(quota, quota).total,
+      cvasRemaining: Math.max(0, Math.ceil(cvaTarget - cvas)),
+      cvasReached: cvaTarget > 0 && cvas >= cvaTarget,
+      cvaPayoutAtTarget: round2(qv * CVA_WEIGHT),
+    };
+  }
+
   /** Validates the "CVAs completed" field: whole numbers ≥ 0, no maximum. */
   function validateWholeNumber(raw, { min = 0, label = 'Value' } = {}) {
     const s = String(raw ?? '').trim();
@@ -233,6 +250,7 @@
     round2,
     bookingsCommission,
     cvaPayout,
+    gapToTarget,
     validateWholeNumber,
     parseCurrency,
     fiscalPeriod,

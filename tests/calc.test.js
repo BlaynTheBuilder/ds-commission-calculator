@@ -112,4 +112,16 @@
     assert.equal(w.projection.whatIf.quarterEnd.cvas, qe.cvas + 5);
     assert.equal(w.projection.baseline.quarterEnd.total, qe.total);
   });
+
+  test('gap to 100% target for bookings and CVAs', () => {
+    const g = calc.gapToTarget({ booked: 350_000, quota: 500_000, cvas: 20, cvaTarget: 50, quarterlyVariable: 26_000 });
+    assert.equal(g.bookingsRemaining, 150_000);
+    assert.equal(g.cvasRemaining, 30);
+    assert.equal(g.bookingsCommissionAtTarget, 12614);
+    assert.equal(g.cvaPayoutAtTarget, 5200);
+    const done = calc.gapToTarget({ booked: 600_000, quota: 500_000, cvas: 60, cvaTarget: 50, quarterlyVariable: 26_000 });
+    assert.equal(done.bookingsRemaining, 0);
+    assert.equal(done.cvasRemaining, 0);
+    assert.ok(done.bookingsReached && done.cvasReached);
+  });
 })();

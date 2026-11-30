@@ -2,14 +2,14 @@
 (function () {
   'use strict';
   const C = window.DSCalc;
-  const STORAGE_KEY = 'ds-commission-calculator:v3';
+  const STORAGE_KEY = 'ds-commission-calculator:v4';
 
   const DEFAULTS = Object.freeze({
     annualOte: '104,000',
     quota: '500,000',
     mtd: '0',
     qtd: '0',
-    cvas: '30',
+    cvas: '0',
     cvaTarget: String(C.DEFAULT_CVA_TARGET),
     fyStartMonth: '6',
     extraBookings: '0',
@@ -159,6 +159,7 @@
 
     renderCards(m, inputs);
     renderFlash(m, inputs);
+    renderGap(m, inputs);
     renderAttainment(m);
     renderTierTable(qBook);
     renderCva(m);
@@ -256,6 +257,38 @@
 
   function nextBoundary(att) {
     return C.TIERS.find((t) => t.from > att + 1e-12);
+  }
+
+  function renderGap(m, inputs) {
+    const qv = (inputs.annualOte || 0) / 4;
+    const g = C.gapToTarget({ booked: m.qtd.bookings.booked, quota: inputs.quota, cvas: inputs.cvas, cvaTarget: inputs.cvaTarget, quarterlyVariable: qv });
+    const monthGap = Math.max(0, (inputs.quota || 0) / 3 - (m.mtd.booked || 0));
+    const bookings = g.bookingsReached
+      ? `<dd>${label('Target reached', 'success')}</dd>`
+      : `<dd class="num c-blue gap-big">${money0(g.bookingsRemaining)}</dd>`;
+    const cvas = g.cvasReached
+      ? `<dd>${label('Target reached', 'success')}</dd>`
+      : `<dd class="num c-purple gap-big">${g.cvasRemaining} CVA${g.cvasRemaining === 1 ? '' : 's'}</dd>`;
+    document.getElementById('gapPanel').innerHTML = `
+      <div class="proj-grid">
+        <div>
+          <h3>Component 1 · Bookings ${label('80%', 'accent')}</h3>
+          <dl class="kv">
+            <dt>Still to book this quarter</dt>${bookings}
+            <dt>Booked QTD</dt><dd class="num">${money0(m.qtd.bookings.booked)} of ${money0(inputs.quota)}</dd>
+            ${state.view === 'mtd' ? `<dt>Still to book this month ${tip('Monthly target = quarterly quota ÷ 3, minus booked month to date.')}</dt><dd class="num">${monthGap > 0 ? money0(monthGap) : 'Reached'}</dd>` : ''}
+            <dt>Commission at 100% ${tip('Quota × 2.5228% (Base rate).')}</dt><dd class="num">${money(g.bookingsCommissionAtTarget)}</dd>
+          </dl>
+        </div>
+        <div>
+          <h3>Component 2 · CVAs ${label('20%', 'done')}</h3>
+          <dl class="kv">
+            <dt>Still to complete this quarter</dt>${cvas}
+            <dt>CVAs done</dt><dd class="num">${inputs.cvas} of ${inputs.cvaTarget}</dd>
+            <dt>Payout at 100% ${tip('Quarterly variable × 20%.')}</dt><dd class="num">${money(g.cvaPayoutAtTarget)}</dd>
+          </dl>
+        </div>
+      </div>`;
   }
 
   function renderFlash(m, inputs) {
