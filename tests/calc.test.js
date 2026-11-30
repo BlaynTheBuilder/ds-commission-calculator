@@ -124,4 +124,10 @@
     assert.equal(done.cvasRemaining, 0);
     assert.ok(done.bookingsReached && done.cvasReached);
   });
+
+  test('combined attainment weights bookings 80% and CVAs 20%, CVA capped at 150%', () => {
+    assert.ok(Math.abs(calc.combinedAttainment(1.1, 1.2) - 1.12) < 1e-9);
+    assert.ok(Math.abs(calc.combinedAttainment(1.1, 1.6) - 1.18) < 1e-9);
+    assert.equal(calc.combinedAttainment(0, 0), 0);
+  });
 })();

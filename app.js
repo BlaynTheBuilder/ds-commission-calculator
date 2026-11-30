@@ -225,6 +225,15 @@
       cls: 'c-purple',
       sub: `Max <span class="num">${money0(cva.maxPayout)}</span> at 150%`,
     });
+    const combined = C.combinedAttainment(qb.attainment, cva.attainment);
+    cards.push({
+      label: 'Combined attainment · QTD',
+      tip: `Weighted by plan mix: 80% × bookings attainment + 20% × CVA attainment (CVA side capped at 150%)\n= 80% × ${pct(qb.attainment)} + 20% × ${pct(cva.paidAttainment)}`,
+      value: pct(combined),
+      cls: combined >= 1 ? 'c-green' : '',
+      wide: true,
+      sub: `<span class="c-blue num">${pct(qb.attainment)}</span> bookings · <span class="c-purple num">${pct(cva.attainment)}</span> CVAs`,
+    });
     if (view === 'mtd') {
       cards.push({
         label: 'Total commission · MTD',
@@ -246,7 +255,7 @@
     document.getElementById('cards').innerHTML = cards
       .map(
         (c, i) => `
-      <div class="Box card ${c.total ? 'total' : ''}">
+      <div class="Box card ${c.total ? 'total' : ''} ${c.wide ? 'wide' : ''}">
         <div class="card-label">${c.label} ${tip(c.tip, i >= 3 ? 'tip-left' : i === 0 ? 'tip-right' : '')}</div>
         <div class="card-value num ${c.cls || ''}">${c.value}</div>
         <div class="card-sub">${c.sub}</div>

@@ -201,13 +201,13 @@ select.form-control { appearance: auto; }
 /* Summary cards */
 .cards-wrap { container-type: inline-size; }
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.card.total { grid-column: 1 / -1; }
+.card.total, .card.wide { grid-column: 1 / -1; }
 @container (min-width: 600px) {
-  .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .card.total, .card.wide { grid-column: auto; }
 }
-@container (min-width: 1000px) {
-  .cards { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .card.total { grid-column: auto; }
+@container (min-width: 1100px) {
+  .cards { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 .card { padding: 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .card-label { color: var(--muted); font-size: 12px; display: flex; align-items: center; gap: 6px; }

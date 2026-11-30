@@ -72,6 +72,13 @@
     };
   }
 
+  /** Overall attainment weighted by plan mix: 80% bookings + 20% CVAs (CVA side capped at 150%). */
+  function combinedAttainment(bookingsAttainment, cvaAttainment) {
+    const b = Math.max(0, num(bookingsAttainment));
+    const c = Math.min(Math.max(0, num(cvaAttainment)), CVA_CAP);
+    return BOOKINGS_WEIGHT * b + CVA_WEIGHT * c;
+  }
+
   /** What's still needed to reach 100% of target for each component. */
   function gapToTarget({ booked, quota, cvas, cvaTarget, quarterlyVariable }) {
     booked = Math.max(0, num(booked));
@@ -243,6 +250,7 @@
   return {
     TIERS,
     MONTHS,
+    combinedAttainment,
     BOOKINGS_WEIGHT,
     CVA_WEIGHT,
     CVA_CAP,
