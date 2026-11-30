@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/mona-sans/index.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/monaspace-neon/index.css" />
-    <link rel="stylesheet" href="styles.css?v=13" />
+    <link rel="stylesheet" href="styles.css?v=14" />
   </head>
   <body>
     <header class="Header">
@@ -71,11 +71,12 @@
 
               <div class="form-group">
                 <label for="bookingsPeriod">Bookings period
-                  <span data-tip="Choose which bookings figure to enter. Month to date = closed so far this fiscal month. Quarter to date = closed so far this fiscal quarter, including this month. The summary switches to match."></span>
+                  <span data-tip="Choose which bookings figure to enter. Month to date = closed so far this fiscal month. Quarter to date = closed so far this fiscal quarter, including this month. Half year to date = closed so far this fiscal half, including this quarter. The summary switches to match."></span>
                 </label>
                 <select class="form-control" id="bookingsPeriod">
                   <option value="mtd">Month to date</option>
                   <option value="qtd">Quarter to date</option>
+                  <option value="htd">Half year to date</option>
                 </select>
               </div>
               <div class="form-group" id="mtdGroup">
@@ -96,8 +97,19 @@
                   <input class="form-control num" id="qtd" data-field="qtd" data-kind="currency" inputmode="decimal" aria-describedby="qtd-err" />
                 </div>
               </div>
+              <div class="form-group" id="htdGroup" hidden>
+                <label for="htd">Booked half year to date
+                  <span data-tip="Bookings closed so far in the current fiscal half (including this quarter). Previous quarter = half to date − quarter to date."></span>
+                </label>
+                <div class="input-group">
+                  <span class="prefix">$</span>
+                  <input class="form-control num" id="htd" data-field="htd" data-kind="currency" inputmode="decimal" aria-describedby="htd-err" />
+                </div>
+                <div class="note" id="htd-note"></div>
+              </div>
               <div class="error" id="mtd-err" role="alert" hidden></div>
               <div class="error" id="qtd-err" role="alert" hidden></div>
+              <div class="error" id="htd-err" role="alert" hidden></div>
 
               <div class="row-2" style="margin-top: 16px">
                 <div class="form-group">
@@ -118,22 +130,12 @@
 
               <fieldset class="prev-qtr" id="prevQtrGroup" hidden>
                 <legend><span data-icon="history"></span><span id="prevQtrTitle">Previous quarter in this half</span>
-                  <span data-tip="Final results from the first quarter of this half year. Used only for the Half-year section. Each quarter is paid on its own tiers and CVA cap."></span>
+                  <span data-tip="Final CVA count from the first quarter of this half year. Used for half-year figures. Each quarter is paid on its own CVA cap. Previous-quarter bookings come from Booked half year to date − Booked quarter to date."></span>
                 </legend>
-                <div class="row-2">
-                  <div class="form-group">
-                    <label for="prevBooked">Booked</label>
-                    <div class="input-group">
-                      <span class="prefix">$</span>
-                      <input class="form-control num" id="prevBooked" data-field="prevBooked" data-kind="currency" inputmode="decimal" aria-describedby="prevBooked-err" />
-                    </div>
-                  </div>
-                  <div class="form-group">
-                    <label for="prevCvas">CVAs done</label>
-                    <input class="form-control num" id="prevCvas" data-field="prevCvas" data-kind="whole" data-min="0" data-label="Previous quarter CVAs" inputmode="numeric" aria-describedby="prevCvas-err" />
-                  </div>
+                <div class="form-group">
+                  <label for="prevCvas">CVAs done</label>
+                  <input class="form-control num" id="prevCvas" data-field="prevCvas" data-kind="whole" data-min="0" data-label="Previous quarter CVAs" inputmode="numeric" aria-describedby="prevCvas-err" />
                 </div>
-                <div class="error" id="prevBooked-err" role="alert" hidden></div>
                 <div class="error" id="prevCvas-err" role="alert" hidden></div>
               </fieldset>
 
@@ -155,6 +157,7 @@
               <div class="right SegmentedControl" role="group" aria-label="Period view">
                 <button type="button" data-view="mtd" aria-pressed="false">Month to date</button>
                 <button type="button" data-view="qtd" aria-pressed="true">Quarter to date</button>
+                <button type="button" data-view="htd" aria-pressed="false">Half to date</button>
               </div>
             </div>
             <div class="Box-body stack">
@@ -270,8 +273,8 @@
       </footer>
     </main>
 
-    <script src="icons.js?v=13"></script>
-    <script src="calc.js?v=13"></script>
-    <script src="app.js?v=13"></script>
+    <script src="icons.js?v=14"></script>
+    <script src="calc.js?v=14"></script>
+    <script src="app.js?v=14"></script>
   </body>
 </html>
