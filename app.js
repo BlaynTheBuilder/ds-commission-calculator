@@ -260,30 +260,39 @@
   }
 
   function renderGap(m, inputs) {
-    const qv = (inputs.annualOte || 0) / 4;
-    const g = C.gapToTarget({ booked: m.qtd.bookings.booked, quota: inputs.quota, cvas: inputs.cvas, cvaTarget: inputs.cvaTarget, quarterlyVariable: qv });
-    const monthGap = Math.max(0, (inputs.quota || 0) / 3 - (m.mtd.booked || 0));
-    const bookings = g.bookingsReached
-      ? `<dd>${label('Target reached', 'success')}</dd>`
-      : `<dd class="num c-blue gap-big">${money0(g.bookingsRemaining)}</dd>`;
-    const cvas = g.cvasReached
-      ? `<dd>${label('Target reached', 'success')}</dd>`
-      : `<dd class="num c-purple gap-big">${g.cvasRemaining} CVA${g.cvasRemaining === 1 ? '' : 's'}</dd>`;
+    const fp = m.fiscal;
+    const monthOfQuarter = ((fp.fiscalMonth - 1) % 3) + 1;
+    const g = C.gapToTarget({
+      booked: m.qtd.bookings.booked,
+      quota: inputs.quota,
+      cvas: inputs.cvas,
+      cvaTarget: inputs.cvaTarget,
+      quarterlyVariable: (inputs.annualOte || 0) / 4,
+      monthBooked: m.mtd.booked,
+      monthOfQuarter,
+    });
+    const reached = label('Target reached', 'success');
+    const cvaText = (n) => `${n} CVA${n === 1 ? '' : 's'}`;
+    const row = (title, tipText, done, value, cls) =>
+      `<dt>${title} ${tip(tipText)}</dt>${done ? `<dd>${reached}</dd>` : `<dd class="num ${cls} gap-big">${value}</dd>`}`;
     document.getElementById('gapPanel').innerHTML = `
       <div class="proj-grid">
         <div>
           <h3>Component 1 · Bookings ${label('80%', 'accent')}</h3>
           <dl class="kv">
-            <dt>Still to book this quarter</dt>${bookings}
+            ${row(`Still to book this month (${fp.monthName})`, 'Monthly target = quarterly quota ÷ 3, minus booked month to date.', g.monthBookingsReached, money0(g.monthBookingsRemaining), 'c-blue')}
+            <dt>Booked MTD</dt><dd class="num">${money0(m.mtd.booked)} of ${money0(g.monthlyQuota)}</dd>
+            ${row('Still to book this quarter', 'Quarterly quota minus booked quarter to date.', g.bookingsReached, money0(g.bookingsRemaining), 'c-blue')}
             <dt>Booked QTD</dt><dd class="num">${money0(m.qtd.bookings.booked)} of ${money0(inputs.quota)}</dd>
-            ${state.view === 'mtd' ? `<dt>Still to book this month ${tip('Monthly target = quarterly quota ÷ 3, minus booked month to date.')}</dt><dd class="num">${monthGap > 0 ? money0(monthGap) : 'Reached'}</dd>` : ''}
             <dt>Commission at 100% ${tip('Quota × 2.5228% (Base rate).')}</dt><dd class="num">${money(g.bookingsCommissionAtTarget)}</dd>
           </dl>
         </div>
         <div>
           <h3>Component 2 · CVAs ${label('20%', 'done')}</h3>
           <dl class="kv">
-            <dt>Still to complete this quarter</dt>${cvas}
+            ${row(`Still to complete this month (${fp.monthName})`, `CVAs are counted per quarter, so this is what keeps you on pace: target ÷ 3 per month. By the end of month ${monthOfQuarter} of the quarter you need ${g.cvasDueByMonthEnd} in total.`, g.monthCvasReached, cvaText(g.monthCvasRemaining), 'c-purple')}
+            <dt>On-pace target by month end</dt><dd class="num">${inputs.cvas} of ${g.cvasDueByMonthEnd}</dd>
+            ${row('Still to complete this quarter', 'CVA target minus CVAs done.', g.cvasReached, cvaText(g.cvasRemaining), 'c-purple')}
             <dt>CVAs done</dt><dd class="num">${inputs.cvas} of ${inputs.cvaTarget}</dd>
             <dt>Payout at 100% ${tip('Quarterly variable × 20%.')}</dt><dd class="num">${money(g.cvaPayoutAtTarget)}</dd>
           </dl>

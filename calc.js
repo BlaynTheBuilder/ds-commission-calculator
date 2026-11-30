@@ -73,13 +73,24 @@
   }
 
   /** What's still needed to reach 100% of target for each component. */
-  function gapToTarget({ booked, quota, cvas, cvaTarget, quarterlyVariable }) {
+  function gapToTarget({ booked, quota, cvas, cvaTarget, quarterlyVariable, monthBooked = 0, monthOfQuarter = 3 }) {
     booked = Math.max(0, num(booked));
     quota = Math.max(0, num(quota));
     cvas = Math.max(0, num(cvas));
     cvaTarget = Math.max(0, num(cvaTarget));
     const qv = Math.max(0, num(quarterlyVariable));
+    monthBooked = Math.max(0, num(monthBooked));
+    const mq = Math.min(3, Math.max(1, Math.round(num(monthOfQuarter)) || 3));
+    const monthlyQuota = quota / 3;
+    // CVAs are quarterly; the month figure is what keeps you on pace (target ÷ 3 per month).
+    const cvasDueByMonthEnd = Math.ceil(round2((cvaTarget * mq) / 3));
     return {
+      monthlyQuota: round2(monthlyQuota),
+      monthBookingsRemaining: round2(Math.max(0, monthlyQuota - monthBooked)),
+      monthBookingsReached: monthlyQuota > 0 && monthBooked >= monthlyQuota,
+      cvasDueByMonthEnd,
+      monthCvasRemaining: Math.max(0, cvasDueByMonthEnd - cvas),
+      monthCvasReached: cvaTarget > 0 && cvas >= cvasDueByMonthEnd,
       bookingsRemaining: round2(Math.max(0, quota - booked)),
       bookingsReached: quota > 0 && booked >= quota,
       bookingsCommissionAtTarget: bookingsCommission(quota, quota).total,
