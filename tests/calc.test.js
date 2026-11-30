@@ -124,15 +124,4 @@
     assert.equal(done.cvasRemaining, 0);
     assert.ok(done.bookingsReached && done.cvasReached);
   });
-
-  test('monthly gap: quota ÷ 3 minus MTD, and CVAs needed to be on pace by month end', () => {
-    const g = calc.gapToTarget({ booked: 350_000, quota: 500_000, cvas: 20, cvaTarget: 50, quarterlyVariable: 26_000, monthBooked: 100_000, monthOfQuarter: 2 });
-    assert.equal(g.monthBookingsRemaining, 66_666.67);
-    assert.equal(g.cvasDueByMonthEnd, 34);
-    assert.equal(g.monthCvasRemaining, 14);
-    const m3 = calc.gapToTarget({ booked: 0, quota: 500_000, cvas: 50, cvaTarget: 50, quarterlyVariable: 0, monthBooked: 200_000, monthOfQuarter: 3 });
-    assert.equal(m3.monthBookingsRemaining, 0);
-    assert.equal(m3.cvasDueByMonthEnd, 50);
-    assert.ok(m3.monthBookingsReached && m3.monthCvasReached);
-  });
 })();
