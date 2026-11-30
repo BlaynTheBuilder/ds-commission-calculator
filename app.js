@@ -262,7 +262,6 @@
   function renderGap(m, inputs) {
     const qv = (inputs.annualOte || 0) / 4;
     const g = C.gapToTarget({ booked: m.qtd.bookings.booked, quota: inputs.quota, cvas: inputs.cvas, cvaTarget: inputs.cvaTarget, quarterlyVariable: qv });
-    const monthGap = Math.max(0, (inputs.quota || 0) / 3 - (m.mtd.booked || 0));
     const bookings = g.bookingsReached
       ? `<dd>${label('Target reached', 'success')}</dd>`
       : `<dd class="num c-blue gap-big">${money0(g.bookingsRemaining)}</dd>`;
@@ -276,7 +275,6 @@
           <dl class="kv">
             <dt>Still to book this quarter</dt>${bookings}
             <dt>Booked QTD</dt><dd class="num">${money0(m.qtd.bookings.booked)} of ${money0(inputs.quota)}</dd>
-            ${state.view === 'mtd' ? `<dt>Still to book this month ${tip('Monthly target = quarterly quota ÷ 3, minus booked month to date.')}</dt><dd class="num">${monthGap > 0 ? money0(monthGap) : 'Reached'}</dd>` : ''}
             <dt>Commission at 100% ${tip('Quota × 2.5228% (Base rate).')}</dt><dd class="num">${money(g.bookingsCommissionAtTarget)}</dd>
           </dl>
         </div>
