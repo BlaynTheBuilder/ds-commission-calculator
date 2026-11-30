@@ -130,4 +130,28 @@
     assert.ok(Math.abs(calc.combinedAttainment(1.1, 1.6) - 1.18) < 1e-9);
     assert.equal(calc.combinedAttainment(0, 0), 0);
   });
+
+  test('half year adds both quarters, each paid on its own tiers', () => {
+    const h = calc.halfYear({ quarterOfHalf: 2, quota: 1_000_000, cvaTarget: 50, quarterlyVariable: 26_000, prevBooked: 1_100_000, prevCvas: 80, booked: 800_000, cvas: 30 });
+    assert.equal(h.bookingsCommission, 49194.6);
+    assert.equal(h.cvaPayout, 10920);
+    assert.equal(h.booked, 1_900_000);
+    assert.ok(Math.abs(h.bookingsAttainment - 0.95) < 1e-9);
+    assert.equal(h.bookingsRemaining, 100_000);
+    assert.equal(h.cvasRemaining, 0);
+    const first = calc.halfYear({ quarterOfHalf: 1, quota: 1_000_000, cvaTarget: 50, quarterlyVariable: 26_000, prevBooked: 999, prevCvas: 9, booked: 800_000, cvas: 30 });
+    assert.equal(first.booked, 800_000);
+    assert.equal(first.total, 23302.4);
+  });
+
+  test('fiscal half from a July fiscal year', () => {
+    const nov = calc.fiscalPeriod(new Date(2026, 10, 30), 6);
+    assert.equal(nov.fiscalHalf, 1);
+    assert.equal(nov.quarterOfHalf, 2);
+    assert.deepEqual(nov.halfMonths, ['Jul', 'Dec']);
+    const feb = calc.fiscalPeriod(new Date(2027, 1, 1), 6);
+    assert.equal(feb.fiscalHalf, 2);
+    assert.equal(feb.quarterOfHalf, 1);
+    assert.deepEqual(feb.halfMonths, ['Jan', 'Jun']);
+  });
 })();

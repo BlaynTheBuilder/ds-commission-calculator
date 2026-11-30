@@ -14,12 +14,14 @@
     fyStartMonth: '6',
     extraBookings: '0',
     extraCvas: '0',
+    prevBooked: '0',
+    prevCvas: '0',
     view: 'qtd',
     theme: 'dark',
   });
-  const FIELDS = ['annualOte', 'quota', 'mtd', 'qtd', 'cvas', 'cvaTarget', 'fyStartMonth', 'extraBookings', 'extraCvas'];
+  const FIELDS = ['annualOte', 'quota', 'mtd', 'qtd', 'cvas', 'cvaTarget', 'fyStartMonth', 'extraBookings', 'extraCvas', 'prevBooked', 'prevCvas'];
   const FULL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  const LABELS = { annualOte: 'Annual OTE', quota: 'Quota', mtd: 'Booked MTD', qtd: 'Booked QTD' };
+  const LABELS = { annualOte: 'Annual OTE', quota: 'Quota', mtd: 'Booked MTD', qtd: 'Booked QTD', prevBooked: 'Previous quarter bookings' };
 
   let state = load();
   const lastValid = {};
@@ -106,7 +108,7 @@
   }
 
   function showErrors(errors) {
-    for (const f of ['annualOte', 'quota', 'mtd', 'qtd', 'cvas', 'cvaTarget']) {
+    for (const f of ['annualOte', 'quota', 'mtd', 'qtd', 'cvas', 'cvaTarget', 'prevBooked', 'prevCvas']) {
       const el = document.getElementById(f);
       const box = document.getElementById(`${f}-err`);
       if (errors[f]) {
@@ -160,6 +162,7 @@
     renderCards(m, inputs);
     renderFlash(m, inputs);
     renderGap(m, inputs);
+    renderHalf(m, inputs, qe);
     renderAttainment(m);
     renderTierTable(qBook);
     renderCva(m);
@@ -296,6 +299,79 @@
           </dl>
         </div>
       </div>`;
+  }
+
+  function renderHalf(m, inputs, qe) {
+    const fp = m.fiscal;
+    const fyShort = `FY${String(fp.fiscalYear).slice(-2)}`;
+    const prevQ = fp.fiscalQuarter - 1;
+    document.getElementById('prevQtrGroup').hidden = fp.quarterOfHalf !== 2;
+    document.getElementById('prevQtrTitle').textContent = `Q${prevQ} results (${fp.prevQuarterMonths[0]}–${fp.prevQuarterMonths[2]})`;
+    document.getElementById('halfTitle').textContent = `Half year · H${fp.fiscalHalf} ${fyShort} (${fp.halfMonths[0]}–${fp.halfMonths[1]})`;
+
+    const h = C.halfYear({
+      quarterOfHalf: fp.quarterOfHalf,
+      quota: inputs.quota,
+      cvaTarget: inputs.cvaTarget,
+      quarterlyVariable: m.quarterlyVariable,
+      prevBooked: inputs.prevBooked,
+      prevCvas: inputs.prevCvas,
+      booked: m.qtd.bookings.booked,
+      cvas: inputs.cvas,
+    });
+    const projected = C.round2(h.prev.bookingsCommission + h.prev.cvaPayout + qe.total);
+    document.getElementById('halfBadge').innerHTML = label(`Quarter ${fp.quarterOfHalf} of 2`, 'accent');
+
+    const qLabel = (q, months) => `Q${q} (${months[0]}–${months[2]})`;
+    const prevName = qLabel(prevQ, fp.prevQuarterMonths);
+    const curName = qLabel(fp.fiscalQuarter, fp.quarterMonths);
+    const prevRow = (text, v) => (h.hasPrev ? `<dt>${prevName}</dt><dd class="num">${text(v)}</dd>` : '');
+    const remaining = (reached, text, cls) => (reached ? `<dd>${label('Target reached', 'success')}</dd>` : `<dd class="num ${cls}">${text}</dd>`);
+
+    document.getElementById('halfPanel').innerHTML = `
+      <div class="half-stats">
+        <div class="stat">
+          <div class="stat-label">Bookings attainment ${tip('Booked in the half ÷ (2 × quarterly quota).', 'tip-right')}</div>
+          <div class="stat-value num ${h.bookingsAttainment >= 1 ? 'c-green' : 'c-blue'}">${pct(h.bookingsAttainment)}</div>
+          <div class="stat-sub num">${money0(h.booked)} of ${money0(h.halfQuota)}</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">CVA attainment ${tip('CVAs done in the half ÷ (2 × quarterly CVA target).')}</div>
+          <div class="stat-value num c-purple">${pct(h.cvaAttainment)}</div>
+          <div class="stat-sub num">${h.cvas} of ${h.halfCvaTarget}</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Combined attainment ${tip('80% × half-year bookings attainment + 20% × half-year CVA attainment (CVA side capped at 150%).', 'tip-left')}</div>
+          <div class="stat-value num ${h.combinedAttainment >= 1 ? 'c-green' : ''}">${pct(h.combinedAttainment)}</div>
+          <div class="stat-sub">Weighted 80 / 20</div>
+        </div>
+      </div>
+      <div class="proj-grid">
+        <div>
+          <h3>Component 1 · Bookings ${label('80%', 'accent')}</h3>
+          <dl class="kv">
+            <dt>Still to book this half</dt>${remaining(h.bookingsRemaining <= 0, money0(h.bookingsRemaining), 'c-blue gap-big')}
+            ${prevRow(money0, h.prev.booked)}
+            <dt>${curName} so far</dt><dd class="num">${money0(h.current.booked)}</dd>
+            <dt>Commission in the half ${tip('Each quarter’s bookings commission at its own marginal tier rates, added together.')}</dt><dd class="num">${money(h.bookingsCommission)}</dd>
+          </dl>
+        </div>
+        <div>
+          <h3>Component 2 · CVAs ${label('20%', 'done')}</h3>
+          <dl class="kv">
+            <dt>Still to complete this half</dt>${remaining(h.cvasRemaining <= 0, `${h.cvasRemaining} CVA${h.cvasRemaining === 1 ? '' : 's'}`, 'c-purple gap-big')}
+            ${prevRow(String, h.prev.cvas)}
+            <dt>${curName} so far</dt><dd class="num">${h.current.cvas}</dd>
+            <dt>Payout in the half ${tip('Each quarter’s CVA payout (capped at 150% per quarter), added together.')}</dt><dd class="num">${money(h.cvaPayout)}</dd>
+          </dl>
+        </div>
+      </div>
+      <dl class="kv" style="margin-top: 16px">
+        <dt class="total-row">Total commission this half ${tip(h.hasPrev ? `${prevName} commission + ${curName} commission to date.` : 'Only the first quarter of this half has started.')}</dt>
+        <dd class="total-row num c-green">${money(h.total)}</dd>
+        <dt>Projected at half-year end ${tip(`${h.hasPrev ? prevName + ' commission + ' : ''}${curName} projected at the current run-rate, including what-ifs.${h.hasPrev ? '' : ' The second quarter isn’t included yet.'}`)}</dt>
+        <dd class="num">${money(projected)}</dd>
+      </dl>`;
   }
 
   function renderFlash(m, inputs) {

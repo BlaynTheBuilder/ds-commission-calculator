@@ -359,3 +359,13 @@ svg.chart text.halo { paint-order: stroke; stroke: var(--card); stroke-width: 4p
   .tip::after { max-width: 220px; }
 }
 .gap-big { font-size: 20px; font-weight: 600; }
+
+/* Previous-quarter inputs (half year) */
+.prev-qtr { border: 1px solid var(--border); border-radius: 6px; padding: 12px; margin: 16px 0 0; min-width: 0; }
+.prev-qtr legend { padding: 0 6px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.half-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.half-stats .stat { border: 1px solid var(--border); border-radius: 6px; padding: 12px; min-width: 0; }
+.half-stats .stat-label { color: var(--muted); font-size: 12px; }
+.half-stats .stat-value { font-size: 20px; font-weight: 600; }
+.half-stats .stat-sub { color: var(--muted); font-size: 12px; }
+@media (max-width: 640px) { .half-stats { grid-template-columns: 1fr; } }

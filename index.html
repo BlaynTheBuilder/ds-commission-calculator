@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/mona-sans/index.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/monaspace-neon/index.css" />
-    <link rel="stylesheet" href="styles.css?v=12" />
+    <link rel="stylesheet" href="styles.css?v=13" />
   </head>
   <body>
     <header class="Header">
@@ -116,6 +116,27 @@
               <div class="error" id="cvas-err" role="alert" hidden></div>
               <div class="error" id="cvaTarget-err" role="alert" hidden></div>
 
+              <fieldset class="prev-qtr" id="prevQtrGroup" hidden>
+                <legend><span data-icon="history"></span><span id="prevQtrTitle">Previous quarter in this half</span>
+                  <span data-tip="Final results from the first quarter of this half year. Used only for the Half-year section. Each quarter is paid on its own tiers and CVA cap."></span>
+                </legend>
+                <div class="row-2">
+                  <div class="form-group">
+                    <label for="prevBooked">Booked</label>
+                    <div class="input-group">
+                      <span class="prefix">$</span>
+                      <input class="form-control num" id="prevBooked" data-field="prevBooked" data-kind="currency" inputmode="decimal" aria-describedby="prevBooked-err" />
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="prevCvas">CVAs done</label>
+                    <input class="form-control num" id="prevCvas" data-field="prevCvas" data-kind="whole" data-min="0" data-label="Previous quarter CVAs" inputmode="numeric" aria-describedby="prevCvas-err" />
+                  </div>
+                </div>
+                <div class="error" id="prevBooked-err" role="alert" hidden></div>
+                <div class="error" id="prevCvas-err" role="alert" hidden></div>
+              </fieldset>
+
               <div class="form-group" style="margin-top: 16px">
                 <label for="fyStartMonth"><span data-icon="calendar"></span>Fiscal year starts in
                   <span data-tip="Used to label fiscal months and quarters and to count days elapsed for projections. FY is named by the calendar year it ends in."></span>
@@ -149,6 +170,16 @@
               </h2>
             </div>
             <div class="Box-body" id="gapPanel"></div>
+          </div>
+
+          <div class="Box">
+            <div class="Box-header">
+              <h2 class="Box-title"><span data-icon="calendar"></span><span id="halfTitle">Half year</span>
+                <span data-tip="Both quarters of the current fiscal half added together. Half-year quota = 2 × quarterly quota; CVA target = 2 × quarterly target. Commission is still worked out per quarter, so tiers and the CVA cap reset each quarter."></span>
+              </h2>
+              <span class="right" id="halfBadge"></span>
+            </div>
+            <div class="Box-body" id="halfPanel"></div>
           </div>
 
           <div class="Box">
@@ -239,8 +270,8 @@
       </footer>
     </main>
 
-    <script src="icons.js?v=12"></script>
-    <script src="calc.js?v=12"></script>
-    <script src="app.js?v=12"></script>
+    <script src="icons.js?v=13"></script>
+    <script src="calc.js?v=13"></script>
+    <script src="app.js?v=13"></script>
   </body>
 </html>

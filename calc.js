@@ -79,6 +79,57 @@
     return BOOKINGS_WEIGHT * b + CVA_WEIGHT * c;
   }
 
+  /**
+   * Half-year roll-up. Each quarter is paid on its own (tiers and CVA cap reset per quarter);
+   * the half adds the two quarters together. In the first quarter of a half, prev is ignored.
+   */
+  function halfYear({ quarterOfHalf, quota, cvaTarget, quarterlyVariable, prevBooked, prevCvas, booked, cvas }) {
+    quota = Math.max(0, num(quota));
+    cvaTarget = num(cvaTarget);
+    const qv = Math.max(0, num(quarterlyVariable));
+    const hasPrev = num(quarterOfHalf) === 2;
+    const pB = hasPrev ? Math.max(0, num(prevBooked)) : 0;
+    const pC = hasPrev ? Math.max(0, num(prevCvas)) : 0;
+    const prev = {
+      booked: pB,
+      cvas: pC,
+      bookingsCommission: hasPrev ? bookingsCommission(pB, quota).total : 0,
+      cvaPayout: hasPrev ? cvaPayout(pC, cvaTarget, qv).payout : 0,
+    };
+    const cur = {
+      booked: Math.max(0, num(booked)),
+      cvas: Math.max(0, num(cvas)),
+      bookingsCommission: bookingsCommission(booked, quota).total,
+      cvaPayout: cvaPayout(cvas, cvaTarget, qv).payout,
+    };
+    const halfQuota = quota * 2;
+    const halfCvaTarget = cvaTarget * 2;
+    const totalBooked = prev.booked + cur.booked;
+    const totalCvas = prev.cvas + cur.cvas;
+    const bookingsAttainment = halfQuota > 0 ? totalBooked / halfQuota : 0;
+    const cvaAttainment = halfCvaTarget > 0 ? totalCvas / halfCvaTarget : 0;
+    const bookingsTotal = round2(prev.bookingsCommission + cur.bookingsCommission);
+    const cvaTotal = round2(prev.cvaPayout + cur.cvaPayout);
+    return {
+      hasPrev,
+      prev,
+      current: cur,
+      halfQuota,
+      halfCvaTarget,
+      booked: totalBooked,
+      cvas: totalCvas,
+      bookingsAttainment,
+      cvaAttainment,
+      combinedAttainment: combinedAttainment(bookingsAttainment, cvaAttainment),
+      bookingsRemaining: Math.max(0, halfQuota - totalBooked),
+      cvasRemaining: Math.max(0, Math.ceil(halfCvaTarget - totalCvas)),
+      bookingsCommission: bookingsTotal,
+      cvaPayout: cvaTotal,
+      total: round2(bookingsTotal + cvaTotal),
+      halfVariable: round2(qv * 2),
+    };
+  }
+
   /** What's still needed to reach 100% of target for each component. */
   function gapToTarget({ booked, quota, cvas, cvaTarget, quarterlyVariable }) {
     booked = Math.max(0, num(booked));
@@ -146,6 +197,11 @@
     const quarterEnd = new Date(y, qStartMonth + 3, 0);
 
     const quarterMonths = [0, 1, 2].map((i) => MONTHS[(qStartMonth + i + 12) % 12]);
+    const fiscalHalf = fiscalQuarter <= 2 ? 1 : 2;
+    const quarterOfHalf = ((fiscalQuarter - 1) % 2) + 1;
+    const halfStartMonth = qStartMonth - (quarterOfHalf - 1) * 3;
+    const halfMonths = [MONTHS[(halfStartMonth + 12) % 12], MONTHS[(halfStartMonth + 5 + 12) % 12]];
+    const prevQuarterMonths = [0, 1, 2].map((i) => MONTHS[(qStartMonth - 3 + i + 12) % 12]);
 
     return {
       fiscalYear,
@@ -154,6 +210,10 @@
       monthOfQuarter: (monthsIn % 3) + 1,
       monthName: MONTHS[m],
       quarterMonths,
+      fiscalHalf,
+      quarterOfHalf,
+      halfMonths,
+      prevQuarterMonths,
       monthStart,
       monthEnd,
       quarterStart,
@@ -251,6 +311,7 @@
     TIERS,
     MONTHS,
     combinedAttainment,
+    halfYear,
     BOOKINGS_WEIGHT,
     CVA_WEIGHT,
     CVA_CAP,
